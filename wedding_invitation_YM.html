@@ -1,0 +1,841 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Playfair+Display:wght@400;500&family=Great+Vibes&family=Amiri:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #wedding-app {
+    min-height: 100vh;
+    font-family: 'Cormorant Garamond', serif;
+    background: #F4EFE6;
+    overflow-x: hidden;
+  }
+
+  /* ── ENVELOPE SCENE ── */
+  #env-scene {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 30% 20%, rgba(200,169,126,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse at 75% 80%, rgba(200,169,126,0.12) 0%, transparent 50%),
+                #F4EFE6;
+    padding: 2rem;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .env-petal {
+    position: absolute;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .env-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.35em;
+    color: #9B856A;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    font-weight: 400;
+  }
+
+  .envelope-wrap {
+    position: relative;
+    width: clamp(260px, 55vw, 380px);
+    aspect-ratio: 1.618;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 20px 50px rgba(100,80,50,0.25));
+  }
+  .envelope-wrap:hover { transform: translateY(-6px) scale(1.02); }
+
+  .envelope-body {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #EDE5D8 0%, #E5DACC 100%);
+    border-radius: 4px;
+    border: 1px solid rgba(200,169,126,0.35);
+  }
+
+  .env-bottom-flap {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 55%;
+    background: linear-gradient(180deg, #E0D5C5 0%, #D8CEBA 100%);
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 50% 55%, 0 0);
+    border-radius: 0 0 4px 4px;
+  }
+
+  .env-side-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 51%; height: 60%;
+    background: linear-gradient(135deg, #DDD3C1 0%, #D4C9B5 100%);
+    clip-path: polygon(0 100%, 100% 100%, 100% 0, 0 100%);
+    opacity: 0.7;
+  }
+  .env-side-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 51%; height: 60%;
+    background: linear-gradient(225deg, #DDD3C1 0%, #D4C9B5 100%);
+    clip-path: polygon(0 100%, 100% 100%, 0 0, 100% 100%);
+    opacity: 0.7;
+  }
+
+  .env-top-flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 52%;
+    background: linear-gradient(180deg, #E8DDD0 0%, #DECE BE 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 52%);
+    transform-origin: top center;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 4px 4px 0 0;
+    z-index: 2;
+  }
+  .env-top-flap.open-flap {
+    transform: rotateX(180deg);
+  }
+
+  .wax-seal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    z-index: 10;
+    transition: transform 1s ease, opacity 0.6s ease;
+  }
+  .wax-seal.break {
+    transform: translate(-50%, -50%) scale(1.4) rotate(15deg);
+    opacity: 0;
+  }
+  .wax-seal svg { width: 100%; height: 100%; }
+
+  .card-emerging {
+    position: absolute;
+    bottom: 10%; left: 5%; right: 5%;
+    height: 90%;
+    background: linear-gradient(160deg, #FDFAF6 0%, #F8F3EC 100%);
+    border-radius: 3px;
+    border: 1px solid rgba(200,169,126,0.3);
+    transform: translateY(60%);
+    transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+    z-index: 1;
+    box-shadow: 0 -8px 30px rgba(100,80,50,0.15);
+  }
+  .card-emerging.emerge { transform: translateY(-5%); }
+
+  .env-btn {
+    margin-top: 2.5rem;
+    padding: 0.85rem 2.8rem;
+    background: transparent;
+    border: 1px solid #C8A97E;
+    color: #8B6E4E;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.8rem, 2vw, 0.9rem);
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .env-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(200,169,126,0.1);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+  .env-btn:hover::before { transform: scaleX(1); }
+  .env-btn:hover { color: #6B4E2E; letter-spacing: 0.32em; }
+
+  /* ── INVITATION CARD ── */
+  #invitation {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+    background: radial-gradient(ellipse at 20% 10%, rgba(200,169,126,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(200,169,126,0.1) 0%, transparent 45%),
+                #F4EFE6;
+  }
+  #invitation.visible { opacity: 1; transform: translateY(0); }
+
+  .inv-card {
+    background: #FDFAF6;
+    width: 100%;
+    max-width: 480px;
+    border-radius: 2px;
+    position: relative;
+    box-shadow: 0 30px 80px rgba(80,60,30,0.18), 0 8px 20px rgba(80,60,30,0.1);
+    overflow: visible;
+  }
+
+  /* golden arch border */
+  .arch-border {
+    position: absolute;
+    inset: 12px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .inv-inner {
+    position: relative;
+    z-index: 1;
+    padding: 2.5rem 2rem 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+  }
+
+  /* decorative ornament */
+  .ornament {
+    color: #C8A97E;
+    font-size: 1.1rem;
+    letter-spacing: 0.5em;
+    opacity: 0.7;
+    line-height: 1;
+  }
+  .ornament-line {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #C8A97E, transparent);
+    margin: 0 auto;
+  }
+  .ornament-diamond {
+    width: 6px; height: 6px;
+    background: #C8A97E;
+    transform: rotate(45deg);
+    margin: 0 auto;
+    opacity: 0.7;
+  }
+
+  .arabic-verse {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    color: #C8A97E;
+    direction: rtl;
+    line-height: 1.7;
+    margin: 1.2rem 0 0.4rem;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(200,169,126,0.3);
+    padding: 0 0.5rem;
+  }
+
+  .arabic-ref {
+    font-family: 'Amiri', serif;
+    font-size: 0.78rem;
+    color: #B09070;
+    letter-spacing: 0.05em;
+    direction: rtl;
+    margin-bottom: 1rem;
+  }
+
+  .couple-initials {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 12vw, 4.5rem);
+    color: #C8A97E;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    margin: 0.8rem 0;
+    text-shadow: 0 2px 12px rgba(200,169,126,0.35);
+  }
+  .couple-amp {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.5rem, 5vw, 2rem);
+    color: #B09070;
+    vertical-align: middle;
+    margin: 0 0.3rem;
+  }
+
+  .inv-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.85rem, 2.5vw, 0.98rem);
+    color: #5C4A35;
+    line-height: 1.9;
+    font-style: italic;
+    margin: 0.6rem 0 1rem;
+    max-width: 300px;
+    font-weight: 300;
+  }
+
+  /* ── SAVE THE DATE CALENDAR ── */
+  .save-date-wrap {
+    width: 100%;
+    margin: 0.5rem 0;
+    padding: 0 0.5rem;
+  }
+
+  .cal-month {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.7rem, 2.5vw, 0.82rem);
+    letter-spacing: 0.4em;
+    color: #8B6E4E;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .cal-header {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.6rem, 1.8vw, 0.72rem);
+    color: #9B856A;
+    font-style: italic;
+    padding: 0.3rem 0;
+    text-align: center;
+    font-weight: 400;
+  }
+
+  .cal-day {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.72rem, 2.2vw, 0.88rem);
+    color: #4A3825;
+    padding: 0.4rem 0;
+    text-align: center;
+    font-weight: 400;
+    line-height: 1;
+  }
+  .cal-day.empty { color: transparent; }
+
+  .cal-day-heart {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.4rem 0;
+  }
+
+  .heart-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+  }
+
+  .heart-dotted {
+    position: absolute;
+    width: 42px;
+    height: 42px;
+  }
+
+  .cal-day-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.8rem, 2.4vw, 0.95rem);
+    color: #C8A97E;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+  }
+
+  .dotted-stem {
+    width: 1px;
+    height: 32px;
+    margin: 0 auto;
+    border-left: 1.5px dashed #C8A97E;
+    opacity: 0.7;
+  }
+
+  .save-date-script {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(1.5rem, 5.5vw, 2rem);
+    color: #C8A97E;
+    margin: 0.2rem 0 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── EVENT DETAILS ── */
+  .details-row {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    border-top: 1px solid rgba(200,169,126,0.25);
+    border-bottom: 1px solid rgba(200,169,126,0.25);
+    margin: 0.8rem 0;
+  }
+
+  .detail-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.9rem 0.3rem;
+    gap: 0.4rem;
+    position: relative;
+  }
+  .detail-item + .detail-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 20%; bottom: 20%;
+    width: 1px;
+    background: rgba(200,169,126,0.3);
+  }
+
+  .detail-icon {
+    color: #C8A97E;
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  .detail-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.62rem, 1.8vw, 0.72rem);
+    color: #8B6E4E;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* ── MAPS BUTTON ── */
+  .maps-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid #C8A97E;
+    background: transparent;
+    color: #8B6E4E;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 1px;
+    margin-top: 0.3rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+  .maps-btn:hover { background: rgba(200,169,126,0.12); letter-spacing: 0.25em; }
+
+  /* ── COUNTDOWN ── */
+  .countdown-section {
+    width: 100%;
+    padding: 1rem 0.5rem 0.5rem;
+    border-top: 1px solid rgba(200,169,126,0.2);
+    margin-top: 0.2rem;
+  }
+
+  .countdown-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.6rem, 1.8vw, 0.7rem);
+    letter-spacing: 0.4em;
+    color: #9B856A;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    font-weight: 400;
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    width: 100%;
+  }
+
+  .cd-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.4rem 0;
+    position: relative;
+  }
+  .cd-item + .cd-item::before {
+    content: '|';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    color: rgba(200,169,126,0.4);
+    font-size: 1rem;
+  }
+
+  .cd-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    color: #C8A97E;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    transition: transform 0.3s ease;
+    min-width: 2ch;
+    text-align: center;
+  }
+  .cd-num.tick { transform: scale(1.15); }
+
+  .cd-unit {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.5rem, 1.5vw, 0.6rem);
+    color: #9B856A;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    margin-top: 0.2rem;
+    font-weight: 400;
+  }
+
+  .bottom-ornament {
+    padding-bottom: 1.2rem;
+    padding-top: 0.3rem;
+  }
+
+  /* floral SVG decorations */
+  .floral-left, .floral-right {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.55;
+    z-index: 0;
+  }
+  .floral-left { bottom: 80px; left: -50px; width: 130px; }
+  .floral-right { bottom: 50px; right: -50px; width: 130px; transform: scaleX(-1); }
+
+  @media (max-width: 520px) {
+    .floral-left { left: -30px; width: 90px; }
+    .floral-right { right: -30px; width: 90px; }
+    .heart-container { width: 36px; height: 36px; }
+    .heart-dotted { width: 36px; height: 36px; }
+  }
+
+  @keyframes floatBob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-4px) rotate(1deg); }
+    66% { transform: translateY(-2px) rotate(-1deg); }
+  }
+  .floral-left { animation: floatBob 6s ease-in-out infinite; }
+  .floral-right { animation: floatBob 7s ease-in-out infinite 1s; transform: scaleX(-1); }
+  @keyframes floatBobR {
+    0%, 100% { transform: scaleX(-1) translateY(0); }
+    33% { transform: scaleX(-1) translateY(-4px); }
+    66% { transform: scaleX(-1) translateY(-2px); }
+  }
+  .floral-right { animation: floatBobR 7s ease-in-out infinite 1s; }
+</style>
+
+<div id="wedding-app">
+
+  <!-- ENVELOPE SCENE -->
+  <div id="env-scene">
+    <p class="env-title">Vous êtes cordialement invité(e)</p>
+
+    <div class="envelope-wrap" id="envelope" onclick="openEnvelope()">
+      <div class="envelope-body"></div>
+      <div class="env-bottom-flap"></div>
+      <div class="env-side-left"></div>
+      <div class="env-side-right"></div>
+      <div class="card-emerging" id="card-emerging"></div>
+      <div class="env-top-flap" id="env-flap"></div>
+
+      <!-- Wax Seal -->
+      <div class="wax-seal" id="wax-seal">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="44" fill="#C8A97E"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#F4EFE6" stroke-width="1.2" stroke-dasharray="3,3"/>
+          <circle cx="50" cy="50" r="34" fill="#B8976A"/>
+          <!-- Y & M in seal -->
+          <text x="30" y="56" font-family="Playfair Display, serif" font-size="18" fill="#F4EFE6" font-weight="400">Y</text>
+          <text x="43" y="54" font-family="Georgia, serif" font-size="11" fill="#F4EFE6" font-style="italic">&amp;</text>
+          <text x="55" y="56" font-family="Playfair Display, serif" font-size="18" fill="#F4EFE6" font-weight="400">M</text>
+          <!-- decorative dots on seal rim -->
+          <circle cx="50" cy="8" r="2.5" fill="#F4EFE6" opacity="0.6"/>
+          <circle cx="50" cy="92" r="2.5" fill="#F4EFE6" opacity="0.6"/>
+          <circle cx="8" cy="50" r="2.5" fill="#F4EFE6" opacity="0.6"/>
+          <circle cx="92" cy="50" r="2.5" fill="#F4EFE6" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+
+    <button class="env-btn" onclick="openEnvelope()">Ouvrir l'invitation</button>
+  </div>
+
+  <!-- INVITATION CARD -->
+  <div id="invitation">
+    <div class="inv-card">
+
+      <!-- Golden arch SVG border -->
+      <svg class="arch-border" viewBox="0 0 456 780" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);pointer-events:none;z-index:0;">
+        <path d="M 10 400 L 10 420 Q 10 760 228 760 Q 446 760 446 420 L 446 400" fill="none" stroke="#C8A97E" stroke-width="1" opacity="0.6"/>
+        <path d="M 10 400 L 10 120 Q 10 10 228 10 Q 446 10 446 120 L 446 400" fill="none" stroke="#C8A97E" stroke-width="1" opacity="0.6"/>
+        <!-- arch top ornament -->
+        <path d="M 200 10 Q 228 0 256 10" fill="none" stroke="#C8A97E" stroke-width="1.2" opacity="0.8"/>
+        <circle cx="228" cy="6" r="3" fill="#C8A97E" opacity="0.6"/>
+        <!-- corner ornaments -->
+        <circle cx="10" cy="10" r="2.5" fill="#C8A97E" opacity="0.4"/>
+        <circle cx="446" cy="10" r="2.5" fill="#C8A97E" opacity="0.4"/>
+        <circle cx="10" cy="770" r="2.5" fill="#C8A97E" opacity="0.4"/>
+        <circle cx="446" cy="770" r="2.5" fill="#C8A97E" opacity="0.4"/>
+      </svg>
+
+      <!-- Floral decorations -->
+      <svg class="floral-left" viewBox="0 0 130 220" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#C8A97E" opacity="0.9">
+          <!-- rose petals -->
+          <ellipse cx="65" cy="60" rx="18" ry="25" transform="rotate(-20 65 60)" fill="#D4B88A"/>
+          <ellipse cx="50" cy="50" rx="15" ry="22" transform="rotate(10 50 50)" fill="#C8A97E"/>
+          <ellipse cx="78" cy="48" rx="14" ry="20" transform="rotate(-40 78 48)" fill="#B8976A"/>
+          <circle cx="63" cy="58" r="10" fill="#A87858"/>
+          <!-- stems -->
+          <path d="M 63 85 Q 55 130 40 180" fill="none" stroke="#8B6E4E" stroke-width="1.5"/>
+          <path d="M 63 85 Q 75 115 90 140" fill="none" stroke="#8B6E4E" stroke-width="1.2"/>
+          <!-- leaves -->
+          <ellipse cx="47" cy="130" rx="14" ry="7" transform="rotate(-35 47 130)" fill="#8B6E4E" opacity="0.5"/>
+          <ellipse cx="83" cy="145" rx="12" ry="6" transform="rotate(25 83 145)" fill="#8B6E4E" opacity="0.5"/>
+          <!-- baby's breath -->
+          <circle cx="38" cy="175" r="4" fill="#D4B88A" opacity="0.8"/>
+          <circle cx="43" cy="183" r="3" fill="#C8A97E" opacity="0.7"/>
+          <circle cx="30" cy="182" r="3.5" fill="#D4B88A" opacity="0.6"/>
+          <circle cx="92" cy="148" r="3.5" fill="#C8A97E" opacity="0.7"/>
+          <circle cx="98" cy="155" r="3" fill="#D4B88A" opacity="0.6"/>
+        </g>
+      </svg>
+
+      <svg class="floral-right" viewBox="0 0 130 220" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#C8A97E" opacity="0.9">
+          <ellipse cx="65" cy="60" rx="18" ry="25" transform="rotate(-20 65 60)" fill="#D4B88A"/>
+          <ellipse cx="50" cy="50" rx="15" ry="22" transform="rotate(10 50 50)" fill="#C8A97E"/>
+          <ellipse cx="78" cy="48" rx="14" ry="20" transform="rotate(-40 78 48)" fill="#B8976A"/>
+          <circle cx="63" cy="58" r="10" fill="#A87858"/>
+          <path d="M 63 85 Q 55 130 40 180" fill="none" stroke="#8B6E4E" stroke-width="1.5"/>
+          <path d="M 63 85 Q 75 115 90 140" fill="none" stroke="#8B6E4E" stroke-width="1.2"/>
+          <ellipse cx="47" cy="130" rx="14" ry="7" transform="rotate(-35 47 130)" fill="#8B6E4E" opacity="0.5"/>
+          <ellipse cx="83" cy="145" rx="12" ry="6" transform="rotate(25 83 145)" fill="#8B6E4E" opacity="0.5"/>
+          <circle cx="38" cy="175" r="4" fill="#D4B88A" opacity="0.8"/>
+          <circle cx="43" cy="183" r="3" fill="#C8A97E" opacity="0.7"/>
+          <circle cx="30" cy="182" r="3.5" fill="#D4B88A" opacity="0.6"/>
+          <circle cx="92" cy="148" r="3.5" fill="#C8A97E" opacity="0.7"/>
+          <circle cx="98" cy="155" r="3" fill="#D4B88A" opacity="0.6"/>
+        </g>
+      </svg>
+
+      <div class="inv-inner">
+
+        <!-- Top ornament -->
+        <div class="ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+        <!-- Arabic verse -->
+        <p class="arabic-verse">﴿ وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ﴾</p>
+        <p class="arabic-ref">سورة الروم، آية 21</p>
+
+        <div class="ornament-line" style="margin:0.5rem auto;"></div>
+        <div class="ornament-diamond" style="margin:0.35rem auto;"></div>
+        <div class="ornament-line" style="margin:0.35rem auto 0.8rem;"></div>
+
+        <!-- Couple initials -->
+        <div class="couple-initials">
+          Y <span class="couple-amp">&amp;</span> M
+        </div>
+
+        <div class="ornament-line" style="margin:0.6rem auto 0.8rem; width:50px;"></div>
+
+        <!-- Invitation text -->
+        <p class="inv-text">
+          Avec la bénédiction d'Allah,<br>
+          nous avons le plaisir de vous convier<br>
+          à la célébration de notre mariage.
+        </p>
+
+        <div class="ornament-line" style="margin:0.3rem auto 0.8rem; width:100px;"></div>
+
+        <!-- SAVE THE DATE CALENDAR -->
+        <div class="save-date-wrap">
+          <p class="cal-month">July 2026</p>
+          <div class="ornament-line" style="width:40px; margin:0 auto 0.6rem;"></div>
+
+          <div class="cal-grid" id="cal-grid">
+            <!-- headers -->
+            <div class="cal-header">Sun</div>
+            <div class="cal-header">Mon</div>
+            <div class="cal-header">Tue</div>
+            <div class="cal-header">Wed</div>
+            <div class="cal-header">Thu</div>
+            <div class="cal-header">Fri</div>
+            <div class="cal-header">Sat</div>
+
+            <!-- row: 28 29 30 | 1 2 3 [4♡] -->
+            <div class="cal-day">28</div>
+            <div class="cal-day">29</div>
+            <div class="cal-day">30</div>
+            <div class="cal-day">1</div>
+            <div class="cal-day">2</div>
+            <div class="cal-day">3</div>
+
+            <!-- 4 in heart — Sat column -->
+            <div class="cal-day-heart">
+              <div class="heart-container">
+                <svg class="heart-dotted" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M21 34 C21 34 6 24 6 15 C6 10 10 7 14 7 C17 7 19.5 8.5 21 11 C22.5 8.5 25 7 28 7 C32 7 36 10 36 15 C36 24 21 34 21 34Z"
+                    fill="none" stroke="#C8A97E" stroke-width="1.3" stroke-dasharray="2.5,2" stroke-linejoin="round"/>
+                </svg>
+                <span class="cal-day-num">4</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- dotted stem below heart -->
+          <div style="display:flex; justify-content:flex-end; padding-right: calc(50% - 160px + 21px);">
+            <div class="dotted-stem" style="margin-right:0; margin-left:0;"></div>
+          </div>
+
+          <p class="save-date-script">Save the Date</p>
+        </div>
+
+        <!-- EVENT DETAILS -->
+        <div class="details-row">
+          <div class="detail-item">
+            <i class="ti ti-calendar-event detail-icon" aria-hidden="true"></i>
+            <span class="detail-label">Samedi<br><strong style="color:#5C4A35; font-style:normal;">4 juillet 2026</strong></span>
+          </div>
+          <div class="detail-item">
+            <i class="ti ti-clock detail-icon" aria-hidden="true"></i>
+            <span class="detail-label">À partir de<br><strong style="color:#5C4A35; font-style:normal;">17h00</strong></span>
+          </div>
+          <div class="detail-item">
+            <i class="ti ti-map-pin detail-icon" aria-hidden="true"></i>
+            <span class="detail-label">Villa La Maurèsque<br><strong style="color:#5C4A35; font-style:normal;">Béni Messous, Alger</strong></span>
+          </div>
+        </div>
+
+        <a class="maps-btn" href="https://www.google.com/maps/search/Villa+La+Maurèsque+Béni+Messous+Alger" target="_blank">
+          <i class="ti ti-map" aria-hidden="true"></i>
+          Google Maps
+        </a>
+
+        <!-- COUNTDOWN -->
+        <div class="countdown-section">
+          <p class="countdown-label">Compte à rebours</p>
+          <div class="countdown-grid">
+            <div class="cd-item">
+              <span class="cd-num" id="cd-days">—</span>
+              <span class="cd-unit">Jours</span>
+            </div>
+            <div class="cd-item">
+              <span class="cd-num" id="cd-hours">—</span>
+              <span class="cd-unit">Heures</span>
+            </div>
+            <div class="cd-item">
+              <span class="cd-num" id="cd-mins">—</span>
+              <span class="cd-unit">Minutes</span>
+            </div>
+            <div class="cd-item">
+              <span class="cd-num" id="cd-secs">—</span>
+              <span class="cd-unit">Secondes</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom ornament -->
+        <div class="bottom-ornament">
+          <div class="ornament-line" style="width:60px; margin:0.8rem auto 0.5rem;"></div>
+          <div class="ornament" style="font-size:0.8rem;">✦</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var opened = false;
+
+  function openEnvelope() {
+    if (opened) return;
+    opened = true;
+
+    var flap = document.getElementById('env-flap');
+    var seal = document.getElementById('wax-seal');
+    var card = document.getElementById('card-emerging');
+    var envScene = document.getElementById('env-scene');
+    var invitation = document.getElementById('invitation');
+
+    seal.classList.add('break');
+    setTimeout(function() {
+      flap.classList.add('open-flap');
+    }, 300);
+    setTimeout(function() {
+      card.classList.add('emerge');
+    }, 700);
+    setTimeout(function() {
+      envScene.style.opacity = '0';
+      envScene.style.transform = 'scale(0.95)';
+    }, 1800);
+    setTimeout(function() {
+      envScene.style.display = 'none';
+      invitation.style.display = 'flex';
+      setTimeout(function() {
+        invitation.classList.add('visible');
+      }, 50);
+      startCountdown();
+    }, 2600);
+  }
+
+  function pad(n) {
+    return String(Math.floor(n)).padStart(2, '0');
+  }
+
+  function startCountdown() {
+    var target = new Date('2026-07-04T17:00:00');
+
+    function update() {
+      var now = new Date();
+      var diff = target - now;
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+      var days = Math.floor(diff / 86400000);
+      var hours = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
+
+      var secsEl = document.getElementById('cd-secs');
+      var minsEl = document.getElementById('cd-mins');
+      secsEl.classList.add('tick');
+      setTimeout(function() { secsEl.classList.remove('tick'); }, 300);
+
+      document.getElementById('cd-days').textContent = pad(days);
+      document.getElementById('cd-hours').textContent = pad(hours);
+      minsEl.textContent = pad(mins);
+      secsEl.textContent = pad(secs);
+    }
+
+    update();
+    setInterval(update, 1000);
+  }
+
+  // Fix calendar alignment — 4 falls on Saturday (col 7)
+  // The row starts with Sun=28 Jun, Mon=29, Tue=30, Wed=1 Jul, Thu=2, Fri=3, Sat=4
+  // Already correct in HTML above — no JS needed
+
+  // Position the dotted stem under the heart (Sat = last col)
+  document.addEventListener('DOMContentLoaded', function() {
+    var stemWrap = document.querySelector('.save-date-wrap > div[style]');
+  });
+</script>
